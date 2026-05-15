@@ -9,16 +9,26 @@
 <body>
   <h1>Maze Game</h1>
   <div id="level-label"></div>
+  <div id="challenge-banner"></div>
+  <div id="timer"></div>
 
   <div id="maze"></div>
+
+  <div id="dpad">
+    <button id="btn-up"    aria-label="Up">▲</button>
+    <button id="btn-left"  aria-label="Left">◄</button>
+    <button id="btn-right" aria-label="Right">►</button>
+    <button id="btn-down"  aria-label="Down">▼</button>
+  </div>
 
   <div id="win">
     <h2>You Win!</h2>
     <div id="win-time-label">Finished in</div>
     <div id="win-time"></div>
-    <canvas id="share-card" width="600" height="280"></canvas>
+    <p id="share-label">Share this link to challenge a friend:</p>
+    <div id="share-url-box"><span id="share-url"></span></div>
     <div id="win-buttons">
-      <button id="share-btn">Share Result</button>
+      <button id="share-btn">Share Score</button>
       <button id="play-again">Play Again</button>
     </div>
     <div id="share-feedback"></div>

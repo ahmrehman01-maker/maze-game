@@ -9,6 +9,11 @@ body {
   background: #1a1a2e;
   font-family: system-ui, sans-serif;
   color: #e0e0e0;
+  padding: 16px;
+}
+
+@media (max-width: 600px) {
+  body { justify-content: flex-start; padding-top: 20px; }
 }
 
 h1 {
@@ -22,19 +27,44 @@ h1 {
 #level-label {
   font-size: 0.85rem;
   letter-spacing: 0.08em;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   color: #6a7fa8;
+}
+
+#challenge-banner {
+  display: none;
+  background: #16213e;
+  border: 1px solid #60a5fa44;
+  border-radius: 8px;
+  padding: 6px 20px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  color: #a0b4ff;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+#timer {
+  display: none;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #60a5fa;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 
 #maze {
   display: grid;
   gap: 0;
   border: 2px solid #2e3a5a;
+  touch-action: none;
 }
 
 .cell {
-  width: 32px;
-  height: 32px;
+  width: var(--cell, 32px);
+  height: var(--cell, 32px);
 }
 
 .wall  { background: #1e2640; }
@@ -47,7 +77,7 @@ h1 {
 .exit::after {
   content: '';
   position: absolute;
-  inset: 6px;
+  inset: 18%;
   border-radius: 50%;
   background: #4ade80;
   box-shadow: 0 0 8px #4ade80aa;
@@ -60,10 +90,52 @@ h1 {
 .player::after {
   content: '';
   position: absolute;
-  inset: 6px;
+  inset: 18%;
   border-radius: 50%;
   background: #60a5fa;
   box-shadow: 0 0 8px #60a5faaa;
+}
+
+/* D-pad — shown only on touch / small screens */
+#dpad {
+  display: none;
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(3, 64px);
+  gap: 6px;
+  margin-top: 16px;
+}
+
+#btn-up    { grid-area: up; }
+#btn-left  { grid-area: left; }
+#btn-right { grid-area: right; }
+#btn-down  { grid-area: down; }
+
+#dpad button {
+  background: #2e3a5a;
+  border: 1px solid #3d4e6a;
+  border-radius: 10px;
+  color: #a0b4ff;
+  font-size: 1.4rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.1s;
+}
+#dpad button:active { background: #3d4e6a; }
+
+@media (hover: none) and (pointer: coarse) {
+  #dpad { display: grid; }
+}
+@media (max-width: 600px) {
+  #dpad { display: grid; }
 }
 
 /* Win screen */
@@ -72,6 +144,8 @@ h1 {
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  width: 100%;
+  max-width: 640px;
 }
 
 #win h2 {
@@ -94,9 +168,28 @@ h1 {
   letter-spacing: 0.04em;
 }
 
-#share-card {
-  border-radius: 12px;
-  max-width: 100%;
+#share-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: #6a7fa8;
+  text-transform: uppercase;
+}
+
+#share-url-box {
+  background: #16213e;
+  border: 1px solid #2e3a5a;
+  border-radius: 8px;
+  padding: 10px 16px;
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+  word-break: break-all;
+}
+
+#share-url {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: #60a5fa;
 }
 
 #win-buttons {
@@ -137,4 +230,6 @@ h1 {
   color: #4ade80;
   min-height: 1.2em;
   text-align: center;
+  word-break: break-all;
+  padding: 0 8px;
 }

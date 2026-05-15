@@ -106,12 +106,38 @@ const WALL = 1, START = 2, EXIT = 3;
 const state = { x: 0, y: 0, levelIndex: 0 };
 let timerStart = null;
 
-const mazeEl    = document.getElementById('maze');
-const winEl     = document.getElementById('win');
-const labelEl   = document.getElementById('level-label');
-const winTimeEl = document.getElementById('win-time');
-const feedbackEl= document.getElementById('share-feedback');
-const cardCanvas= document.getElementById('share-card');
+const mazeEl      = document.getElementById('maze');
+const winEl       = document.getElementById('win');
+const labelEl     = document.getElementById('level-label');
+const winTimeEl   = document.getElementById('win-time');
+const feedbackEl  = document.getElementById('share-feedback');
+const shareUrlEl  = document.getElementById('share-url');
+const timerEl     = document.getElementById('timer');
+const challengeEl = document.getElementById('challenge-banner');
+const dpadEl      = document.getElementById('dpad');
+
+let timerInterval = null;
+let lastElapsed   = 0;
+
+function getCellSize(cols) {
+  var available = window.innerWidth - 48;
+  return Math.max(18, Math.min(32, Math.floor(available / cols)));
+}
+
+function startTimerDisplay() {
+  clearInterval(timerInterval);
+  timerEl.textContent = formatTime(0);
+  timerEl.style.display = 'block';
+  timerInterval = setInterval(function() {
+    timerEl.textContent = formatTime(Date.now() - timerStart);
+  }, 100);
+}
+
+function stopTimerDisplay() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerEl.style.display = 'none';
+}
 
 function formatTime(ms) {
   var s = ms / 1000;
@@ -121,75 +147,30 @@ function formatTime(ms) {
   return m > 0 ? m + ':' + rem : (s).toFixed(2) + 's';
 }
 
-function drawShareCard(timeStr) {
-  var W = cardCanvas.width, H = cardCanvas.height;
-  var ctx = cardCanvas.getContext('2d');
-
-  // Background
-  ctx.fillStyle = '#1a1a2e';
-  ctx.fillRect(0, 0, W, H);
-
-  // Subtle grid pattern
-  ctx.strokeStyle = '#ffffff08';
-  ctx.lineWidth = 1;
-  for (var i = 0; i < W; i += 32) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,H); ctx.stroke(); }
-  for (var j = 0; j < H; j += 32) { ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(W,j); ctx.stroke(); }
-
-  // Top accent bar
-  var grad = ctx.createLinearGradient(0,0,W,0);
-  grad.addColorStop(0, '#60a5fa');
-  grad.addColorStop(1, '#4ade80');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, 5);
-
-  // Title
-  ctx.fillStyle = '#a0b4ff';
-  ctx.font = 'bold 22px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('MAZE GAME', W / 2, 56);
-
-  // Subtitle
-  ctx.fillStyle = '#6a7fa8';
-  ctx.font = '14px system-ui, sans-serif';
-  ctx.fillText('ALL ' + levels.length + ' LEVELS COMPLETED', W / 2, 84);
-
-  // Divider
-  ctx.strokeStyle = '#2e3a5a';
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(60, 100); ctx.lineTo(W - 60, 100); ctx.stroke();
-
-  // Time label
-  ctx.fillStyle = '#6a7fa8';
-  ctx.font = '13px system-ui, sans-serif';
-  ctx.fillText('TOTAL TIME', W / 2, 130);
-
-  // Time value
-  ctx.font = 'bold 68px system-ui, sans-serif';
-  var tgrad = ctx.createLinearGradient(0, 140, 0, 210);
-  tgrad.addColorStop(0, '#ffffff');
-  tgrad.addColorStop(1, '#a0b4ff');
-  ctx.fillStyle = tgrad;
-  ctx.fillText(timeStr, W / 2, 210);
-
-  // Bottom tag
-  ctx.fillStyle = '#2e3a5a';
-  ctx.fillRect(0, H - 36, W, 36);
-  ctx.fillStyle = '#4ade80';
-  ctx.font = '12px system-ui, sans-serif';
-  ctx.fillText('maze-game  •  play to beat it', W / 2, H - 14);
+function getShareUrl() {
+  var h = window.location.hostname;
+  var base = (!h || h === 'localhost' || h === '127.0.0.1')
+    ? 'https://ahmrehman01-maker.github.io/maze-game/'
+    : window.location.href.split('?')[0];
+  return base + '?t=' + lastElapsed;
 }
 
 function showWin(elapsed) {
-  var timeStr = formatTime(elapsed);
-  winTimeEl.textContent = timeStr;
-  mazeEl.style.display = 'none';
-  winEl.style.display  = 'flex';
-  drawShareCard(timeStr);
+  lastElapsed = elapsed;
+  stopTimerDisplay();
+  winTimeEl.textContent = formatTime(elapsed);
+  shareUrlEl.textContent = getShareUrl();
+  mazeEl.style.display  = 'none';
+  dpadEl.style.display  = 'none';
+  winEl.style.display   = 'flex';
 }
 
 function startLevel(index) {
   state.levelIndex = index;
-  if (index === 0) timerStart = Date.now();
+  if (index === 0) {
+    timerStart = Date.now();
+    startTimerDisplay();
+  }
   const grid = levels[index];
   for (let r = 0; r < grid.length; r++) {
     for (let c = 0; c < grid[r].length; c++) {
@@ -203,7 +184,9 @@ function startLevel(index) {
 function render() {
   const grid = levels[state.levelIndex];
   const cols = grid[0].length;
-  mazeEl.style.gridTemplateColumns = 'repeat(' + cols + ', 32px)';
+  var cell = getCellSize(cols);
+  mazeEl.style.setProperty('--cell', cell + 'px');
+  mazeEl.style.gridTemplateColumns = 'repeat(' + cols + ', ' + cell + 'px)';
   mazeEl.innerHTML = '';
   for (let r = 0; r < grid.length; r++) {
     for (let c = 0; c < grid[r].length; c++) {
@@ -253,52 +236,79 @@ document.addEventListener('keydown', function(e) {
 
 document.getElementById('share-btn').addEventListener('click', function() {
   feedbackEl.textContent = '';
-  var dataUrl = cardCanvas.toDataURL('image/png');
+  var url  = getShareUrl();
+  var text = 'I finished the Maze Game in ' + winTimeEl.textContent + '! Can you beat it?';
 
-  // Try Web Share API with image file (works on iOS/mobile)
-  if (navigator.share && navigator.canShare) {
-    cardCanvas.toBlob(function(blob) {
-      var file = new File([blob], 'maze-result.png', { type: 'image/png' });
-      if (navigator.canShare({ files: [file] })) {
-        navigator.share({
-          files: [file],
-          title: 'Maze Game',
-          text: 'I completed the Maze Game in ' + winTimeEl.textContent + '!'
-        }).catch(function() {});
-        return;
-      }
-      // Web Share without file — copy data URL as fallback
-      copyDataUrl(dataUrl);
-    });
+  if (navigator.share) {
+    navigator.share({ title: 'Maze Game', text: text, url: url }).catch(function() {});
     return;
   }
 
-  copyDataUrl(dataUrl);
-});
-
-function copyDataUrl(dataUrl) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(dataUrl).then(function() {
-      feedbackEl.textContent = 'Image URL copied — paste it in Messages or any browser to view!';
-    }).catch(function() { downloadCard(dataUrl); });
+    navigator.clipboard.writeText(url).then(function() {
+      feedbackEl.textContent = 'Link copied!';
+    }).catch(function() {
+      feedbackEl.textContent = url;
+    });
   } else {
-    downloadCard(dataUrl);
+    feedbackEl.textContent = url;
   }
-}
-
-function downloadCard(dataUrl) {
-  var a = document.createElement('a');
-  a.href = dataUrl;
-  a.download = 'maze-result.png';
-  a.click();
-  feedbackEl.textContent = 'Image saved — attach it to your message!';
-}
+});
 
 document.getElementById('play-again').addEventListener('click', function() {
   feedbackEl.textContent = '';
-  winEl.style.display  = 'none';
-  mazeEl.style.display = 'grid';
+  winEl.style.display   = 'none';
+  mazeEl.style.display  = 'grid';
+  dpadEl.style.display  = '';
   startLevel(0);
 });
+
+// Swipe controls for mobile
+var touchX = 0, touchY = 0;
+mazeEl.addEventListener('touchstart', function(e) {
+  touchX = e.touches[0].clientX;
+  touchY = e.touches[0].clientY;
+  e.preventDefault();
+}, { passive: false });
+mazeEl.addEventListener('touchend', function(e) {
+  var dx = e.changedTouches[0].clientX - touchX;
+  var dy = e.changedTouches[0].clientY - touchY;
+  var adx = Math.abs(dx), ady = Math.abs(dy);
+  if (Math.max(adx, ady) < 20) return;
+  if (adx > ady) { move(dx > 0 ? 1 : -1, 0); }
+  else           { move(0, dy > 0 ? 1 : -1); }
+  e.preventDefault();
+}, { passive: false });
+
+// D-pad controls
+(function() {
+  var dirs = [
+    ['btn-up',    0, -1],
+    ['btn-down',  0,  1],
+    ['btn-left', -1,  0],
+    ['btn-right', 1,  0]
+  ];
+  dirs.forEach(function(d) {
+    document.getElementById(d[0]).addEventListener('pointerdown', function(e) {
+      e.preventDefault();
+      move(d[1], d[2]);
+    });
+  });
+})();
+
+// Recompute cell size on orientation change / resize
+window.addEventListener('resize', function() {
+  if (winEl.style.display !== 'flex') render();
+});
+
+// Show challenge banner if URL contains a score to beat
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var t = parseInt(params.get('t'), 10);
+  if (!isNaN(t) && t > 0) {
+    challengeEl.textContent = 'Challenge: can you beat ' + formatTime(t) + '?';
+    challengeEl.style.display = 'block';
+  }
+})();
 
 startLevel(0);
