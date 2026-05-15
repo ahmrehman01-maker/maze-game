@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maze Game</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <h1>Maze Game</h1>
+  <div id="level-label"></div>
+
+  <div id="maze"></div>
+
+  <div id="win">
+    <h2>You Win!</h2>
+    <div id="win-time-label">Finished in</div>
+    <div id="win-time"></div>
+    <canvas id="share-card" width="600" height="280"></canvas>
+    <div id="win-buttons">
+      <button id="share-btn">Share Result</button>
+      <button id="play-again">Play Again</button>
+    </div>
+    <div id="share-feedback"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
